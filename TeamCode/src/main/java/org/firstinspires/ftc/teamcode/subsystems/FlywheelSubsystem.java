@@ -12,7 +12,7 @@ import org.firstinspires.ftc.teamcode.Robot;
 
 @Config
 public class FlywheelSubsystem extends SubsystemBase {
-    public static double kS = 0.0002, kV = 0.00043, kP = 0, kI = 0, kD = 0;
+    public static double kS = 0.00002, kV = 0.00035, kP = 0.0001, kI = 0, kD = 0;
     public static double setpoint, onvalue = 0;
 
     private boolean initialized = false;
@@ -57,7 +57,7 @@ public class FlywheelSubsystem extends SubsystemBase {
             flywheels.setVeloCoefficients(kP, kI, kD);
             flywheels.set(7d/15d*setpoint);
 
-            telemetry.addData("Setpoint (RPM)", 15d/7d*setpoint);
+            telemetry.addData("Setpoint (RPM)", setpoint);
             telemetry.addData("Velocity (RPM)", 15d/7d*flywheels.getVelocity());
             telemetry.addData("Raw Power (V)", Robot.getInstance().getVoltage() * flywheels.getRawPower());
         }

@@ -12,6 +12,7 @@ import com.seattlesolvers.solverslib.command.button.GamepadButton;
 import com.seattlesolvers.solverslib.gamepad.GamepadEx;
 import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
 
+import org.firstinspires.ftc.teamcode.Robot;
 import org.firstinspires.ftc.teamcode.commands.DriveCommand;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.subsystems.DriveSubsystem;
@@ -42,6 +43,8 @@ public class FeaturedTeleOp extends CommandOpMode {
 
         // Loop Timer Module
         timer = new LoopTimer(telemetry, "Main");
+        Robot.getInstance().initSimple(hardwareMap, telemetry);
+
 
         // Initialize Subsystems
         drive = new DriveSubsystem(Constants.create(hardwareMap), Pose.zero(), telemetry);
@@ -49,7 +52,7 @@ public class FeaturedTeleOp extends CommandOpMode {
         intake = new IntakeSubsystem(hardwareMap, telemetry);
 
 
-        intake.setDefaultCommand(new RunCommand(() -> intake.setCorrected(driver2.getRightY())));
+        intake.setDefaultCommand(new RunCommand(() -> intake.setCorrected(driver2.getRightY()), intake));
 
         DriveCommand driveCommand = new DriveCommand(drive,
                 () -> -driver1.getLeftX() * driveMult,

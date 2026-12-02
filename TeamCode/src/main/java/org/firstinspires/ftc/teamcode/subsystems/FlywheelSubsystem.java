@@ -36,8 +36,9 @@ public class FlywheelSubsystem extends SubsystemBase {
     }
 
     public void setVelocity(double velocity) {
-        flywheels.set(velocity);
+        // velocity RPM
         setpoint = velocity;
+        flywheels.set(setpoint*7d/15d);
     }
 
     public void stop() {

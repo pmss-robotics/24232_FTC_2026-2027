@@ -6,8 +6,8 @@ import com.seattlesolvers.solverslib.hardware.motors.Motor;
 import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
 import com.seattlesolvers.solverslib.hardware.motors.MotorGroup;
 
-@Autonomous
-public class AutoLinear extends LinearOpMode {
+@Autonomous(group = "Pedro-free")
+public class LeaveLinear extends LinearOpMode {
     @Override
     public void runOpMode() throws InterruptedException {
         MotorGroup drive = new MotorGroup(
@@ -16,9 +16,8 @@ public class AutoLinear extends LinearOpMode {
                 new MotorEx(hardwareMap, "fr").setInverted(false),
                 new MotorEx(hardwareMap, "br").setInverted(false)
         );
-
-        waitForStart();
         drive.setRunMode(Motor.RunMode.RawPower);
+        waitForStart();
         while(opModeIsActive()) {
             drive.set(0.5);
         }

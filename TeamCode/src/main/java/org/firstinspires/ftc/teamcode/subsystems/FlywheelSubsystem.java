@@ -12,7 +12,7 @@ import org.firstinspires.ftc.teamcode.Robot;
 
 @Config
 public class FlywheelSubsystem extends SubsystemBase {
-    public static double kS = 0.00002, kV = 0.00035, kP = 0.0001, kI = 0, kD = 0;
+    public static double kS = 110, kV = 0.0004, kP = 0.0001, kI = 0, kD = 0;
     public static double setpoint, onvalue = 0;
 
     private boolean initialized = false;

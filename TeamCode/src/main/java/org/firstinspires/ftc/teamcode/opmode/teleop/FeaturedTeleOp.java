@@ -31,6 +31,9 @@ public class FeaturedTeleOp extends CommandOpMode {
 
     public static double driveMult = 1;
     public static double turnMult = 1;
+    public static double lowTarget = 1750, midTarget=2250, highTarget = 2750; //maximum high-target value = 6000
+
+    public int dpadX = 0, dpadY = 0;
 
     @Override
     public void initialize() {
@@ -51,8 +54,9 @@ public class FeaturedTeleOp extends CommandOpMode {
         flywheel = new FlywheelSubsystem(hardwareMap, telemetry);
         intake = new IntakeSubsystem(hardwareMap, telemetry);
 
+        flywheel.setVelocity(0);
 
-        intake.setDefaultCommand(new RunCommand(() -> intake.setCorrected(driver2.getRightY()), intake));
+        intake.setDefaultCommand(new RunCommand(() -> intake.setCorrected(-driver2.getLeftY()), intake));
 
         DriveCommand driveCommand = new DriveCommand(drive,
                 () -> -driver1.getLeftX() * driveMult,
@@ -64,12 +68,49 @@ public class FeaturedTeleOp extends CommandOpMode {
                 .whenReleased(new InstantCommand(() -> drive.follower.setPose(Pose.zero())));
 
 
-        new GamepadButton(driver2, GamepadKeys.Button.A)
+        new GamepadButton(driver2, GamepadKeys.Button.TRIANGLE)
                 .toggleWhenPressed(
                         flywheel::stop,
-                        ()->flywheel.setVelocity(3000*Math.abs(driver2.getLeftX()))
+                        ()->flywheel.setVelocity(highTarget)
                 );
 
+        new GamepadButton(driver2, GamepadKeys.Button.CIRCLE)
+                .toggleWhenPressed(
+                        flywheel::stop,
+                        ()->flywheel.setVelocity(midTarget)
+                );
+
+        new GamepadButton(driver2, GamepadKeys.Button.CROSS)
+                .toggleWhenPressed(
+                        flywheel::stop,
+                        ()->flywheel.setVelocity(lowTarget)
+                );
+        new GamepadButton(driver2, GamepadKeys.Button.SQUARE)
+                .whenPressed(
+                        flywheel::reverse
+                );
+
+        new GamepadButton(driver1, GamepadKeys.Button.DPAD_UP)
+                .whenPressed(() -> dpadX+=1)
+                .whenReleased(() -> dpadX-=1);
+        new GamepadButton(driver1, GamepadKeys.Button.DPAD_DOWN)
+                .whenPressed(() -> dpadX-=1)
+                .whenReleased(() -> dpadX+=1);
+        new GamepadButton(driver1, GamepadKeys.Button.DPAD_LEFT)
+                .whenPressed(() -> dpadY+=1)
+                .whenReleased(() -> dpadY-=1);
+        new GamepadButton(driver1, GamepadKeys.Button.DPAD_RIGHT)
+                .whenPressed(() -> dpadY-=1)
+                .whenReleased(() -> dpadY+=1);
+
+        DriveCommand.holdPosition = () -> dpadX==0 || dpadY==0;
+
+        // DriveCommand.lockHeading = () -> !driver1.isDown(GamepadKeys.Button.RIGHT_BUMPER);
+
         schedule(driveCommand);
+    }
+
+    public double angleOfDpad() {
+        return Math.atan2(dpadY, dpadX);
     }
 }

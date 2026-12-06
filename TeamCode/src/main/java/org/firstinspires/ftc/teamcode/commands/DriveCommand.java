@@ -13,6 +13,7 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.subsystems.DriveSubsystem;
 import org.firstinspires.ftc.teamcode.util.StateTransfer;
 
+import java.util.function.BooleanSupplier;
 import java.util.function.DoubleSupplier;
 
 import dev.frozenmilk.util.collections.Cons;
@@ -21,7 +22,7 @@ public class DriveCommand extends CommandBase {
     private final DriveSubsystem drive;
     private final DoubleSupplier lx, ly, rx;
     public static Vector2d inputDirection;
-    public static boolean lockHeading = false, holdPosition = false;
+    public static BooleanSupplier lockHeading = () -> false, holdPosition = () -> false;
     public static double targetHeading;
     public static Controller headingController;
     private final boolean isFieldCentric;
@@ -38,12 +39,11 @@ public class DriveCommand extends CommandBase {
 
     @Override
     public void initialize() {
-        lockHeading = false;
         drive.follower.manual(DrivePowers.zero());
     }
     @Override
     public void execute() {
-        driveHold(holdPosition, headingLock(lockHeading, fieldCentric(isFieldCentric), targetHeading));
+        driveHold(holdPosition.getAsBoolean(), headingLock(lockHeading.getAsBoolean(), fieldCentric(isFieldCentric), targetHeading));
 
         drive.follower.update();
     }
@@ -66,16 +66,17 @@ public class DriveCommand extends CommandBase {
     }
 
     private DrivePowers headingLock(boolean enable, DrivePowers motion, double heading) {
-        if (enable) {
-            return ManualDrive.headingLock(drive.follower, headingController, motion, heading);
-        } else return motion;
+//        if (enable) {
+//            return ManualDrive.headingLock(drive.follower, headingController, motion, heading);
+//        } else
+        return motion;
     }
 
     private void driveHold(boolean hold, DrivePowers motion) {
-        if (hold) {
-            ManualDrive.driveOrHold(drive.follower, motion, Constants.inputDeadband, Constants.velocityDeadband);
-        } else {
+//        if (hold) {
+//            ManualDrive.driveOrHold(drive.follower, motion, Constants.inputDeadband, Constants.velocityDeadband);
+//        } else {
             drive.follower.manual(motion);
-        }
+//        }
     }
 }

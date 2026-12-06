@@ -18,7 +18,7 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.Robot;
 import org.firstinspires.ftc.teamcode.util.States;
 
-@TeleOp
+
 public class IntakeSubsystem extends SubsystemBase {
     private Telemetry telemetry;
 

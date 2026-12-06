@@ -3,6 +3,8 @@ package org.firstinspires.ftc.teamcode.subsystems;
 import com.acmerobotics.dashboard.config.Config;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
+import com.seattlesolvers.solverslib.controller.PIDFController;
+import com.seattlesolvers.solverslib.controller.wpilibcontroller.SimpleMotorFeedforward;
 import com.seattlesolvers.solverslib.hardware.motors.Motor;
 import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
 import com.seattlesolvers.solverslib.hardware.motors.MotorGroup;
@@ -12,12 +14,16 @@ import org.firstinspires.ftc.teamcode.Robot;
 
 @Config
 public class FlywheelSubsystem extends SubsystemBase {
-    public static double kS = 110, kV = 0.0004, kP = 0.0001, kI = 0, kD = 0;
+    public static double kS = 0.422, kV = 0.00215, kP = 0.00015, kI = 0, kD = 0;
     public static double setpoint, onvalue = 0;
 
     private boolean initialized = false;
+    private double voltage = 0.0;
     private MotorGroup flywheels;
     private Telemetry telemetry;
+    private PIDFController feedback;
+    private SimpleMotorFeedforward feedforward;
+
     public FlywheelSubsystem(HardwareMap hardwareMap, Telemetry telemetry) {
         this.telemetry = telemetry;
 
@@ -29,20 +35,33 @@ public class FlywheelSubsystem extends SubsystemBase {
 
         flywheels.setZeroPowerBehavior(Motor.ZeroPowerBehavior.BRAKE);
         flywheels.setInverted(true);
-        flywheels.setRunMode(Motor.RunMode.VelocityControl);
-        flywheels.setFeedforwardCoefficients(kS, kV);
-        flywheels.setVeloCoefficients(kP, kI, kD);
+        flywheels.setRunMode(Motor.RunMode.RawPower);
+
+
+        feedback = new PIDFController(kP, kI, kD, 0.0);
+        feedforward = new SimpleMotorFeedforward(kS, kV);
+
         initialized = true;
     }
 
+    private double getPower(double velocity) {
+        voltage = feedforward.calculate(setpoint)+feedback.calculate(velocity, setpoint);
+        return (voltage) / Robot.getInstance().getVoltage();
+    }
+
+    private double tpsToRPM(double ticks) {
+        return ticks * 15d/7d;
+    }
     public void setVelocity(double velocity) {
-        // velocity RPM
         setpoint = velocity;
-        flywheels.set(setpoint*7d/15d);
     }
 
     public void stop() {
         setVelocity(0);
+    }
+
+    public void reverse() {
+        setVelocity(-500);
     }
 
     public void start() {
@@ -54,13 +73,14 @@ public class FlywheelSubsystem extends SubsystemBase {
 
     public void periodic() {
         if (initialized) {
-            flywheels.setFeedforwardCoefficients(kS, kV);
-            flywheels.setVeloCoefficients(kP, kI, kD);
-            flywheels.set(7d/15d*setpoint);
+            feedback = new PIDFController(kP, kI, kD, 0.0);
+            feedforward = new SimpleMotorFeedforward(kS, kV);
+
+            flywheels.set(getPower(flywheels.getVelocity()));
 
             telemetry.addData("Setpoint (RPM)", setpoint);
-            telemetry.addData("Velocity (RPM)", 15d/7d*flywheels.getVelocity());
-            telemetry.addData("Raw Power (V)", Robot.getInstance().getVoltage() * flywheels.getRawPower());
+            telemetry.addData("Velocity (RPM)", tpsToRPM(flywheels.getVelocity()));
+            telemetry.addData("Raw Power (V)", voltage);
         }
     }
 }

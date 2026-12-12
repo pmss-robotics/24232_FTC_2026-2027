@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.pedro;
 
+import com.acmerobotics.dashboard.config.Config;
 import com.pedropathing.algorithm.Foresight;
 import com.pedropathing.algorithm.ForesightConfig;
 import com.pedropathing.controllers.Controller;
@@ -16,6 +17,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 
+@Config
 public class Constants {
     public static MecanumConfig drivetrainConfig = new MecanumConfig(c -> {
         c.frontLeftName.set("fl");
@@ -75,6 +77,6 @@ public class Constants {
         );
     }
 
-    public static double inputDeadband = 0.1, velocityDeadband = 0.2, headingkP = 3.9610606281301433;
+    public static double inputDeadband = 0.1, velocityDeadband = 0.2, headingLockStrength = 0.5;
 
 }

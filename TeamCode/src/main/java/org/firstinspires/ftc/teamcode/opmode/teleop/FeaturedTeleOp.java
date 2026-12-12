@@ -18,7 +18,10 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.subsystems.DriveSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.FlywheelSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.IntakeSubsystem;
+import org.firstinspires.ftc.teamcode.util.AimUtil;
 import org.firstinspires.ftc.teamcode.util.LoopTimer;
+import org.firstinspires.ftc.teamcode.util.States;
+import org.firstinspires.ftc.teamcode.util.States.*;
 
 @Config
 @TeleOp
@@ -31,7 +34,7 @@ public class FeaturedTeleOp extends CommandOpMode {
 
     public static double driveMult = 1;
     public static double turnMult = 1;
-    public static double lowTarget = 1750, midTarget=2250, highTarget = 2750; //maximum high-target value = 6000
+    public static double lowTarget = 1750, midTarget=2250, highTarget = 2750; //maximum high-target value = ~5800
 
     public int dpadX = 0, dpadY = 0;
 
@@ -103,9 +106,20 @@ public class FeaturedTeleOp extends CommandOpMode {
                 .whenPressed(() -> dpadY-=1)
                 .whenReleased(() -> dpadY+=1);
 
-        DriveCommand.holdPosition = () -> dpadX==0 || dpadY==0;
 
-        // DriveCommand.lockHeading = () -> !driver1.isDown(GamepadKeys.Button.RIGHT_BUMPER);
+        DriveCommand.lockHeading = () -> {
+            if (dpadX!=0 || dpadY!=0) {
+                DriveCommand.targetHeading = angleOfDpad();
+                return true;
+            }
+//            else if (driver1.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER) > 0.5) {
+//                DriveCommand.targetHeading = AimUtil.radiansTo(Alliance.Red, drive.follower.pose());
+//                return true;
+//            }
+            return false;
+        };
+
+        DriveCommand.holdPosition = () -> !driver1.isDown(GamepadKeys.Button.RIGHT_BUMPER) && !driver1.isDown(GamepadKeys.Button.A);
 
         schedule(driveCommand);
     }

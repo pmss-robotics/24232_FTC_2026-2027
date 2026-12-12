@@ -12,6 +12,7 @@ import com.seattlesolvers.solverslib.command.button.GamepadButton;
 import com.seattlesolvers.solverslib.gamepad.GamepadEx;
 import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
 
+import org.firstinspires.ftc.teamcode.Robot;
 import org.firstinspires.ftc.teamcode.commands.DriveCommand;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.subsystems.DriveSubsystem;
@@ -32,6 +33,8 @@ public class TeleTemplate extends CommandOpMode {
     public void initialize() {
         // Add FTCDashboard telemetry to telemetry
         telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
+
+        Robot.getInstance().initSimple(hardwareMap, telemetry);
 
         // Extend default methods on gamepads
         driver1 = new GamepadEx(gamepad1);

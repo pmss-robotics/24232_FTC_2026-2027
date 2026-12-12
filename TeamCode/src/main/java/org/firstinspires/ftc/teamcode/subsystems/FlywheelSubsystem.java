@@ -17,9 +17,9 @@ public class FlywheelSubsystem extends SubsystemBase {
     public static double kS = 0.422, kV = 0.00215, kP = 0.00015, kI = 0, kD = 0;
     public static double setpoint, onvalue = 0;
 
-    private boolean initialized = false;
+    public boolean initialized = false;
     private double voltage = 0.0;
-    private MotorGroup flywheels;
+    public MotorGroup flywheels;
     private Telemetry telemetry;
     private PIDFController feedback;
     private SimpleMotorFeedforward feedforward;
@@ -27,7 +27,7 @@ public class FlywheelSubsystem extends SubsystemBase {
     public FlywheelSubsystem(HardwareMap hardwareMap, Telemetry telemetry) {
         this.telemetry = telemetry;
 
-        Robot.getInstance().initSimple(hardwareMap, telemetry);
+
         MotorEx flywheel1 = new MotorEx(hardwareMap, "flywheel1", Motor.GoBILDA.BARE);
         MotorEx flywheel2 = new MotorEx(hardwareMap, "flywheel2", Motor.GoBILDA.BARE);
 
@@ -49,8 +49,11 @@ public class FlywheelSubsystem extends SubsystemBase {
         return (voltage) / Robot.getInstance().getVoltage();
     }
 
+    public double velocityRPM() {
+        return tpsToRPM(flywheels.getVelocity());
+    }
     private double tpsToRPM(double ticks) {
-        return ticks * 15d/7d;
+        return ticks * 15d / 7d;
     }
     public void setVelocity(double velocity) {
         setpoint = velocity;
@@ -73,13 +76,17 @@ public class FlywheelSubsystem extends SubsystemBase {
 
     public void periodic() {
         if (initialized) {
-            feedback = new PIDFController(kP, kI, kD, 0.0);
+            // Disable when not tuning
+            feedback.setPIDF(kP, kI, kD, 0.0D);
             feedforward = new SimpleMotorFeedforward(kS, kV);
 
-            flywheels.set(getPower(flywheels.getVelocity()));
 
+            // Runs PID + Feedforward Control
+            flywheels.set(getPower(velocityRPM()));
+
+            // Telemetry
             telemetry.addData("Setpoint (RPM)", setpoint);
-            telemetry.addData("Velocity (RPM)", tpsToRPM(flywheels.getVelocity()));
+            telemetry.addData("Velocity (RPM)", velocityRPM());
             telemetry.addData("Raw Power (V)", voltage);
         }
     }

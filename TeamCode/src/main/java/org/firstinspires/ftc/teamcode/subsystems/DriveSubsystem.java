@@ -6,6 +6,7 @@ import com.pedropathing.math.Pose;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.teamcode.Robot;
 import org.firstinspires.ftc.teamcode.commands.DriveCommand;
 
 @Config
@@ -37,6 +38,7 @@ public class DriveSubsystem extends SubsystemBase {
         telemetry.addData("y",pose.y());
         telemetry.addData("heading (deg)", Math.toDegrees(pose.heading()));
         telemetry.addData("spin auto", DriveCommand.holdPosition.getAsBoolean());
+        telemetry.addData("Current (A)", Robot.getInstance().getCurrent());
     }
 
 

@@ -1,20 +1,13 @@
 package org.firstinspires.ftc.teamcode;
 
 import com.acmerobotics.dashboard.config.Config;
-import com.pedropathing.math.Pose;
 import com.qualcomm.hardware.lynx.LynxModule;
-import com.qualcomm.robotcore.eventloop.opmode.OpModeManagerImpl;
+import com.qualcomm.robotcore.hardware.AnalogInput;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
 import com.qualcomm.robotcore.util.ElapsedTime;
-import com.seattlesolvers.solverslib.command.CommandOpMode;
-import com.seattlesolvers.solverslib.command.CommandScheduler;
-import com.seattlesolvers.solverslib.command.ScheduleCommand;
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
-import com.seattlesolvers.solverslib.command.StartEndCommand;
-import com.seattlesolvers.solverslib.command.WaitUntilCommand;
 
-import org.firstinspires.ftc.robotcore.external.State;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.subsystems.DriveSubsystem;
@@ -34,6 +27,7 @@ public class Robot extends com.seattlesolvers.solverslib.command.Robot {
 
     private VoltageSensor voltageSensor;
     private double cachedVoltage;
+    private AnalogInput floodgate;
     private ElapsedTime voltageTimer;
     public DriveSubsystem drive;
     public FlywheelSubsystem flywheel;
@@ -42,7 +36,7 @@ public class Robot extends com.seattlesolvers.solverslib.command.Robot {
 
         setBulkReading(hardwareMap, LynxModule.BulkCachingMode.MANUAL);
         voltageSensor = hardwareMap.voltageSensor.iterator().next();
-
+        floodgate = hardwareMap.analogInput.get("floodgate");
 
         // Create Subsystems
 
@@ -67,6 +61,7 @@ public class Robot extends com.seattlesolvers.solverslib.command.Robot {
     public void initSimple(HardwareMap hardwareMap, Telemetry telemetry) {
         setBulkReading(hardwareMap, LynxModule.BulkCachingMode.MANUAL);
         voltageSensor = hardwareMap.voltageSensor.iterator().next();
+        floodgate = hardwareMap.analogInput.get("floodgate");
     }
 
 
@@ -87,5 +82,12 @@ public class Robot extends com.seattlesolvers.solverslib.command.Robot {
         return cachedVoltage;
     }
 
+    public double getCurrent() {
+        return rawCurrent();
+    }
+
+    private double rawCurrent() {
+        return floodgate.getVoltage() / 3.3d * 80d;
+    }
 
 }

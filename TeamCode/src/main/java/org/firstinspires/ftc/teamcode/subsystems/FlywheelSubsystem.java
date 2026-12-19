@@ -18,7 +18,7 @@ public class FlywheelSubsystem extends SubsystemBase {
     public static double setpoint, onvalue = 0;
 
     public boolean initialized = false;
-    private double voltage = 0.0;
+    private double voltage = 0.0, err, ff, fb;
     public MotorGroup flywheels;
     private Telemetry telemetry;
     private PIDFController feedback;
@@ -45,8 +45,11 @@ public class FlywheelSubsystem extends SubsystemBase {
     }
 
     private double getPower(double velocity) {
-        voltage = feedforward.calculate(setpoint)+feedback.calculate(velocity, setpoint);
-        return (voltage) / Robot.getInstance().getVoltage();
+        ff = feedforward.calculate(setpoint);
+        fb = feedback.calculate(velocity, setpoint);
+        err = setpoint-velocity;
+        voltage = ff+fb;
+        return voltage / Robot.getInstance().getVoltage();
     }
 
     public double velocityRPM() {
@@ -88,6 +91,10 @@ public class FlywheelSubsystem extends SubsystemBase {
             telemetry.addData("Setpoint (RPM)", setpoint);
             telemetry.addData("Velocity (RPM)", velocityRPM());
             telemetry.addData("Raw Power (V)", voltage);
+            telemetry.addData("Output FF", ff);
+            telemetry.addData("Output FB", fb);
+            telemetry.addData("SP-PV ERR", err);
+            telemetry.addData("Closed loop fraction", fb/err);
         }
     }
 }
